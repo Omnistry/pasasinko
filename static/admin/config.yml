@@ -1,7 +1,7 @@
 # Sveltia CMS (works with Decap CMS config). Open https://pasasinko.nl/admin/
 backend:
   name: github
-  repo: Omnistry/omnistry
+  repo: Omnistry/pasasinko
   branch: main
   auth_methods: [token]          # inloggen met een GitHub-token, geen OAuth-server nodig
 
