@@ -1,15 +1,15 @@
-# Sveltia CMS (works with Decap CMS config). Open https://omnistry.nl/admin/
+# Sveltia CMS (works with Decap CMS config). Open https://pasasinko.nl/admin/
 backend:
   name: github
   repo: Omnistry/omnistry
   branch: main
   auth_methods: [token]          # inloggen met een GitHub-token, geen OAuth-server nodig
 
-site_url: https://omnistry.nl
-display_url: https://omnistry.nl
+site_url: https://pasasinko.nl
+display_url: https://pasasinko.nl
 
-# Look and feel in Omnistry style
-app_title: Omnistry
+# Look and feel in Pasasinko style
+app_title: Pasasinko
 logo:
   src: /favicon.svg
   show_in_header: true
@@ -45,7 +45,7 @@ collections:
       - { name: date, label: "Datum", widget: datetime, time_format: false, format: "YYYY-MM-DD", date_format: "DD-MM-YYYY" }
       - { name: excerpt, label: "Samenvatting (op de homepage)", widget: text, hint: "Twee of drie zinnen." }
       - { name: image, label: "Omslagbeeld (optioneel)", widget: image, required: false, hint: "Liggend beeld, het liefst 16:9. Komt bovenaan de note." }
-      - { name: card_image, label: "Icoon voor het overzicht (optioneel)", widget: image, required: false, hint: "Klein transparant beeld (PNG of SVG). Staat in het midden van het donkere vlak op de kaart in /notes/. Leeg laten? Dan staat daar het Omnistry-logo." }
+      - { name: card_image, label: "Icoon voor het overzicht (optioneel)", widget: image, required: false, hint: "Klein transparant beeld (PNG of SVG). Staat in het midden van het donkere vlak op de kaart in /notes/. Leeg laten? Dan staat daar het Pasasinko-logo." }
       - { name: body, label: "Tekst", widget: markdown, hint: "Gebruik koppen (H2 en H3): die vormen automatisch de inhoudsopgave." }
       - { name: draft, label: "Concept (nog niet publiceren)", widget: boolean, default: false, required: false }
       - { name: title_en, label: "Titel (Engels)", widget: string, required: false, hint: "Leeg laten? Dan toont de Engelse site de Nederlandse note." }
