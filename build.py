@@ -1,9 +1,10 @@
-"""Builds the Omnistry site into _site/.
+"""Builds the Pasasinko site into _site/.
 
-Dutch lives at /, English at /en/. Notes come from content/notes/*.md
-(written by hand or through the CMS at /admin/).
+Dutch is built for pasasinko.nl, English for pasasinko.com (one language per run).
+Notes come from content/notes/*.md (written by hand or through the CMS at
+pasasinko.nl/admin/).
 
-Run locally:  pip install markdown pyyaml  &&  python build.py
+Run locally:  pip install markdown pyyaml pillow  &&  python build.py nl   (or: en)
 """
 import datetime as dt
 import html
@@ -20,15 +21,15 @@ import yaml
 
 ROOT = Path(__file__).parent
 OUT = ROOT / "_site"
-SITE = "https://omnistry.nl"
+SITES = {"nl": "https://pasasinko.nl", "en": "https://pasasinko.com"}
 LANGS = ("nl", "en")
 
 T = {
     "nl": {
-        "home_title": "Omnistry · Kleine software voor de momenten tussen mensen",
-        "home_desc": "Omnistry bouwt kleine tools voor dingen die onnodig lastig zijn. Thuisbasis van writehe.re en whosthe.re.",
-        "notes_title": "Notes · Omnistry",
-        "notes_desc": "Notes van Omnistry over design, bouwen en kleine tools.",
+        "home_title": "Pasasinko · Kleine software voor de momenten tussen mensen",
+        "home_desc": "Pasasinko bouwt kleine tools voor dingen die onnodig lastig zijn. Thuisbasis van writehe.re en whosthe.re.",
+        "notes_title": "Notes · Pasasinko",
+        "notes_desc": "Notes van Pasasinko over design, bouwen en kleine tools.",
         "notes_h1": "Alle <em>notes.</em>",
         "notes_sub": "Korte stukken over AI, design en bouwen. Wat ik leer terwijl ik kleine tools maak.",
         "read_on": "Lees verder",
@@ -44,10 +45,10 @@ T = {
         "t_toc": "Inhoud",
     },
     "en": {
-        "home_title": "Omnistry · Small software for the moments between people",
-        "home_desc": "Omnistry builds small tools for things that are harder than they need to be. Home of writehe.re and whosthe.re.",
-        "notes_title": "Notes · Omnistry",
-        "notes_desc": "Notes from Omnistry on design, building and small tools.",
+        "home_title": "Pasasinko · Small software for the moments between people",
+        "home_desc": "Pasasinko builds small tools for things that are harder than they need to be. Home of writehe.re and whosthe.re.",
+        "notes_title": "Notes · Pasasinko",
+        "notes_desc": "Notes from Pasasinko on design, building and small tools.",
         "notes_h1": "All <em>notes.</em>",
         "notes_sub": "Short reads on AI, design and building. What I learn while making small tools.",
         "read_on": "Read on",
@@ -70,7 +71,8 @@ MONTHS = {
 
 
 def prefix(lang):
-    return "" if lang == "nl" else "/en"
+    # each language has its own domain, so paths are the same on both
+    return ""
 
 
 def home_url(lang):
@@ -93,15 +95,16 @@ def fmt_date(d, lang):
     return f"{d.day} {MONTHS[lang][d.month - 1]} {d.year}" if lang == "nl" else f"{d.day} {MONTHS[lang][d.month - 1]} {d.year}"
 
 
-def head_links(path_nl, path_en, lang, title="", desc="", image="/og-image.jpg", kind="website"):
-    canon = SITE + (path_nl if lang == "nl" else path_en)
-    img = image if image.startswith("http") else SITE + image
+def head_links(path_nl, path_en, lang, title="", desc="", image="", kind="website"):
+    image = image or f"/og-{lang}.jpg"
+    canon = SITES[lang] + (path_nl if lang == "nl" else path_en)
+    img = image if image.startswith("http") else SITES[lang] + image
     return "\n".join([
         f'<link rel="canonical" href="{canon}">',
-        f'<link rel="alternate" hreflang="nl" href="{SITE}{path_nl}">',
-        f'<link rel="alternate" hreflang="en" href="{SITE}{path_en}">',
-        f'<link rel="alternate" hreflang="x-default" href="{SITE}{path_nl}">',
-        '<meta property="og:site_name" content="Omnistry">',
+        f'<link rel="alternate" hreflang="nl" href="{SITES["nl"]}{path_nl}">',
+        f'<link rel="alternate" hreflang="en" href="{SITES["en"]}{path_en}">',
+        f'<link rel="alternate" hreflang="x-default" href="{SITES["nl"]}{path_nl}">',
+        '<meta property="og:site_name" content="Pasasinko">',
         f'<meta property="og:type" content="{kind}">',
         f'<meta property="og:url" content="{canon}">',
         f'<meta property="og:title" content="{title}">',
@@ -121,7 +124,7 @@ def og_for_note(n):
     """Share image for a note: its cover centred on the paper colour at 1200x630
     (transparent PNGs otherwise turn black in WhatsApp/LinkedIn). Falls back to the default."""
     if not n["image"]:
-        return "/og-image.jpg"
+        return ""
     try:
         from PIL import Image
         from urllib.parse import unquote
@@ -136,7 +139,7 @@ def og_for_note(n):
         return f'/og/{n["slug"]}.jpg'
     except Exception as e:
         print("og image skipped for", n["slug"], e)
-        return "/og-image.jpg"
+        return ""
 
 
 def fill(tpl, values):
@@ -232,16 +235,18 @@ def note_shell(home_tpl, home):
     return fix(head) + "</div>\n{{content}}\n" + fix(tail)
 
 
-def build():
+def build(langs=LANGS):
     if OUT.exists():
         shutil.rmtree(OUT)
-    shutil.copytree(ROOT / "static", OUT)
+    # the CMS lives on the Dutch site only
+    ignore = None if "nl" in langs else shutil.ignore_patterns("admin")
+    shutil.copytree(ROOT / "static", OUT, ignore=ignore)
     notes = load_notes()
     home_tpl = (ROOT / "src" / "home.html").read_text(encoding="utf-8")
     page_tpl = (ROOT / "src" / "page.html").read_text(encoding="utf-8")
     year = dt.date.today().year
 
-    for lang in LANGS:
+    for lang in langs:
         t = T[lang]
         alt = other(lang)
 
@@ -256,7 +261,7 @@ def build():
             })
         write(OUT / prefix(lang).lstrip("/") / "index.html", fill(home_tpl, {
             "lang": lang, "title": html.escape(t["home_title"]), "description": html.escape(t["home_desc"]),
-            "head_links": head_links("/", "/en/", lang, html.escape(t["home_title"]), html.escape(t["home_desc"])), "notes_url": notes_url(lang), "alt_url": home_url(alt),
+            "head_links": head_links("/", "/", lang, html.escape(t["home_title"]), html.escape(t["home_desc"])), "notes_url": notes_url(lang), "alt_url": SITES[alt] + home_url(alt),
             "notes_json": json.dumps(data, ensure_ascii=False).replace("</", "<\\/"),
         }))
 
@@ -316,8 +321,8 @@ def build():
 </main>'''
         write(OUT / prefix(lang).lstrip("/") / "notes" / "index.html", fill(shell.replace("{{content}}", content), {
             "lang": lang, "title": t["notes_title"], "description": html.escape(t["notes_desc"]),
-            "head_links": head_links("/notes/", "/en/notes/", lang, t["notes_title"], html.escape(t["notes_desc"])),
-            "notes_url": notes_url(lang), "alt_url": notes_url(alt), "notes_json": nav_json,
+            "head_links": head_links("/notes/", "/notes/", lang, t["notes_title"], html.escape(t["notes_desc"])),
+            "notes_url": notes_url(lang), "alt_url": SITES[alt] + notes_url(alt), "notes_json": nav_json,
         }))
 
         # Single notes
@@ -376,22 +381,28 @@ def build():
 </script>'''
             page = shell.replace("{{content}}", content)
             write(OUT / prefix(lang).lstrip("/") / "notes" / n["slug"] / "index.html", fill(page, {
-                "lang": lang, "title": html.escape(nt["title"]) + " · Omnistry",
+                "lang": lang, "title": html.escape(nt["title"]) + " · Pasasinko",
                 "description": html.escape(nt["excerpt"] or nt["title"]),
-                "head_links": head_links(f'/notes/{n["slug"]}/', f'/en/notes/{n["slug"]}/', lang,
+                "head_links": head_links(f'/notes/{n["slug"]}/', f'/notes/{n["slug"]}/', lang,
                                          html.escape(nt["title"]), html.escape(nt["excerpt"] or nt["title"]), og_img, "article"),
-                "notes_url": notes_url(lang), "alt_url": note_url(alt, n["slug"]),
+                "notes_url": notes_url(lang), "alt_url": SITES[alt] + note_url(alt, n["slug"]),
                 "notes_json": nav_json,
             }))
 
-    # Sitemap
-    urls = ["/", "/en/", "/notes/", "/en/notes/"] + [u for n in notes for u in (note_url("nl", n["slug"]), note_url("en", n["slug"]))]
+    # Sitemap (per domain)
+    site = SITES[langs[0]]
+    urls = ["/", "/notes/"] + [note_url(langs[0], n["slug"]) for n in notes]
     write(OUT / "sitemap.xml", '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'
-          + "\n".join(f"  <url><loc>{SITE}{u}</loc></url>" for u in urls) + "\n</urlset>\n")
-    write(OUT / "robots.txt", f"User-agent: *\nDisallow: /admin/\nSitemap: {SITE}/sitemap.xml\n")
+          + "\n".join(f"  <url><loc>{site}{u}</loc></url>" for u in urls) + "\n</urlset>\n")
+    write(OUT / "robots.txt", f"User-agent: *\nDisallow: /admin/\nSitemap: {site}/sitemap.xml\n")
     write(OUT / ".nojekyll", "")
     print(f"Built {len(notes)} notes into {OUT}")
 
 
 if __name__ == "__main__":
-    build()
+    # python build.py nl  -> pasasinko.nl   |   python build.py en  -> pasasinko.com
+    import sys
+    lang = sys.argv[1] if len(sys.argv) > 1 else "nl"
+    if lang not in LANGS:
+        sys.exit("usage: python build.py [nl|en]")
+    build((lang,))

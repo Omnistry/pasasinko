@@ -1,7 +1,7 @@
-# omnistry.nl
+# pasasinko.nl
 
-Nederlands staat op `omnistry.nl`, Engels op `omnistry.nl/en/`.
-Notes schrijf je in het CMS op `omnistry.nl/admin/`.
+Nederlands staat op `pasasinko.nl`, Engels op `pasasinko.nl/en/`.
+Notes schrijf je in het CMS op `pasasinko.nl/admin/`.
 
 ## Wat staat waar
 
@@ -21,11 +21,11 @@ Notes schrijf je in het CMS op `omnistry.nl/admin/`.
 3. **CMS koppelen aan je repo.** Open `static/admin/config.yml` en vervang `GITHUB-Omnistry/omnistry` door jouw gebruikersnaam en reponaam.
 4. **Pages aanzetten.** Repo → Settings → Pages → bij *Source* kies **GitHub Actions**.
 5. **Eerste publicatie.** Ga naar het tabblad Actions. De workflow *Publiceer site* draait vanzelf (of klik *Run workflow*). Na een minuut staat de site op `GEBRUIKERSNAAM.github.io/omnistry`.
-6. **Domein bij mijndomein.** DNS-beheer van omnistry.nl:
+6. **Domein bij mijndomein.** DNS-beheer van pasasinko.nl:
    - 4 A-records voor `@`: `185.199.108.153`, `185.199.109.153`, `185.199.110.153`, `185.199.111.153`
    - CNAME-record `www` naar `GEBRUIKERSNAAM.github.io`
    - Haal eventuele oude A-records of een parkeerpagina weg.
-7. **Domein bij GitHub.** Settings → Pages → *Custom domain*: `omnistry.nl` → Save. Wacht tot de DNS-check groen is (kan tot 24 uur duren) en zet dan **Enforce HTTPS** aan.
+7. **Domein bij GitHub.** Settings → Pages → *Custom domain*: `pasasinko.nl` → Save. Wacht tot de DNS-check groen is (kan tot 24 uur duren) en zet dan **Enforce HTTPS** aan.
 
 ## Inloggen op het CMS
 
@@ -33,18 +33,18 @@ Het CMS is [Sveltia CMS](https://github.com/sveltia/sveltia-cms), een opvolger v
 Je logt in met een persoonlijk GitHub-token, dus je hebt geen eigen server nodig.
 
 1. GitHub → Settings → Developer settings → Personal access tokens → **Fine-grained tokens** → Generate new token.
-2. Naam: `Omnistry CMS`. Vervaldatum: bijvoorbeeld 1 jaar.
+2. Naam: `Pasasinko CMS`. Vervaldatum: bijvoorbeeld 1 jaar.
 3. Repository access: **Only select repositories** → kies `omnistry`.
 4. Permissions → Repository permissions → **Contents: Read and write**. (Metadata: Read gaat automatisch mee.)
 5. Generate token en kopieer hem.
-6. Ga naar `omnistry.nl/admin/` → **Sign in with token** → plak de token.
+6. Ga naar `pasasinko.nl/admin/` → **Sign in with token** → plak de token.
 
 De token blijft in die browser bewaard. Op een andere computer of telefoon log je op dezelfde manier in.
 Deel de token met niemand: wie hem heeft, kan je repo aanpassen. Verloopt hij, maak dan een nieuwe.
 
 ## Een note schrijven
 
-1. `omnistry.nl/admin/` → Notes → Nieuw.
+1. `pasasinko.nl/admin/` → Notes → Nieuw.
 2. Vul titel, datum, samenvatting en tekst in. Engels is optioneel: laat je dat leeg, dan toont de Engelse site de Nederlandse note met een korte melding.
 3. Zet **Concept** aan als hij nog niet live mag.
 4. Opslaan. Het CMS zet de note in de repo, GitHub bouwt de site opnieuw, en na ongeveer een minuut staat hij live: op de homepage, in het Notes-menu en op `/notes/`.
